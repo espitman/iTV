@@ -197,11 +197,13 @@ function hero(s, detail = false) {
   const ep = selected(s),
     url = asset(s.backdropUrl || ep?.imageUrl || s.posterUrl),
     playLabel = ep?.position > 10 ? "ادامه تماشا" : detail ? "تماشا" : "تماشا";
+  const minutes = Number(s.durationMinutes) || Number(ep?.duration) / 60;
   const meta = s.isMovie
-    ? `فیلم سینمایی · ${fa(s.durationMinutes)} دقیقه`
-    : `سریال · ${fa(s.seasonCount || 1)} فصل · ${fa(s.episodes.length)} قسمت`;
+    ? ["فیلم سینمایی", ...(Number.isFinite(minutes) && minutes > 0
+      ? [`${fa(Math.max(1, Math.round(minutes)))} دقیقه`] : [])]
+    : ["سریال", `${fa(s.seasonCount || 1)} فصل`, `${fa(s.episodes.length)} قسمت`];
   const play = `<button class="primary" data-action="play" data-id="${s.id}">${detail ? ITVIcons.play_tiny : ""}<span>${playLabel}</span>${!detail ? ITVIcons.play_tiny : ""}</button>`;
-  return `<section class="hero ${detail ? "detail" : ""}"><div class="hero-art" data-background="${esc(url)}"><div class="hero-wash"></div><div class="hero-bottom"></div><div class="hero-right"></div></div><div class="hero-copy"><h1>${esc(fa(s.title))}</h1>${detail ? `<div class="detail-meta">${meta}</div>${s.description ? `<p>${esc(fa(s.description))}</p>` : ""}` : `<div class="meta"><small>${s.isMovie ? "فیلم سینمایی" : "سریال"}</small><small>${fa(s.seasonCount || 1)} فصل</small><small>${fa(s.episodes.length)} قسمت</small></div>`}<div class="actions">${!detail ? button("جزئیات", "detail", `data-id="${s.id}"`) : ""}${play}</div></div></section>`;
+  return `<section class="hero ${detail ? "detail" : ""}"><div class="hero-art" data-background="${esc(url)}"><div class="hero-wash"></div><div class="hero-bottom"></div><div class="hero-right"></div></div><div class="hero-copy"><h1>${esc(fa(s.title))}</h1>${detail ? `<div class="detail-meta">${meta.join(" · ")}</div>${s.description ? `<p>${esc(fa(s.description))}</p>` : ""}` : `<div class="meta">${meta.map(label => `<small>${label}</small>`).join("")}</div>`}<div class="actions">${!detail ? button("جزئیات", "detail", `data-id="${s.id}"`) : ""}${play}</div></div></section>`;
 }
 function section(title, html, cls = "") {
   return `<section class="section ${cls === "credits" ? "credits-section" : ""}"><h2>${esc(title)}${cls === "continuing" ? '<small class="continue-hint">برای حذف، دکمهٔ تأیید را نگه دارید</small>' : ""}</h2><div class="shelf ${cls}">${html}</div></section>`;
@@ -277,7 +279,7 @@ function render() {
         "credits",
       );
   } else if (state.route === "settings") {
-    html += `<div class="settings-stage"><section class="settings"><div class="settings-status"><span><i></i>پنل مدیریت فعال است</span><small>iTV webOS 0.60.0</small></div><div class="settings-body"><div class="settings-fields"><label>نشانی پنل مدیریت</label><a>${esc(state.session?.url || state.base)}</a><label>کد اتصال</label><div class="pin">${fa(
+    html += `<div class="settings-stage"><section class="settings"><div class="settings-status"><span><i></i>پنل مدیریت فعال است</span><small>iTV webOS 0.64.0</small></div><div class="settings-body"><div class="settings-fields"><label>نشانی پنل مدیریت</label><a>${esc(state.session?.url || state.base)}</a><label>کد اتصال</label><div class="pin">${fa(
       state.session?.pin || "----",
     )
       .split("")

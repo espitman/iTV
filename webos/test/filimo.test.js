@@ -5,6 +5,7 @@ const {normalize}=require('../service/webdav');
 test('Filimo URL accepts title pages only',()=>{
  assert.equal(url('https://filimo.com/n/abc?x=1'),'https://www.filimo.com/n/abc');
  assert.equal(url('https://www.filimo.com/m/h78m0'),'https://www.filimo.com/n/h78m0');
+ assert.equal(url('https://www.filimo.com/m/VIfy7/آتش_بس_۲'),'https://www.filimo.com/n/VIfy7');
  for(const u of ['http://filimo.com/n/a','https://filimo.com.evil/n/a','https://x@filimo.com/n/a','https://filimo.com/api/foo'])assert.throws(()=>url(u));
 });
 test('Filimo imports all seasons and pages, excludes upcoming, refresh preserves local files and watch state',async()=>{

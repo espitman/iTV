@@ -3,8 +3,9 @@ const https = require('https'), crypto = require('crypto');
 const base = 'https://www.filimo.com/api/fa/v1';
 function url(value) {
   let u; try { u=new URL(value); } catch { throw Error('لینک فیلیمو معتبر نیست'); }
-  if(u.protocol!=='https:' || !['www.filimo.com','filimo.com'].includes(u.hostname) || u.port || u.username || u.password || !/^\/[nm]\/[a-zA-Z0-9]+\/?$/.test(u.pathname)) throw Error('لینک صفحهٔ فیلم یا سریال فیلیمو را وارد کنید');
-  return 'https://www.filimo.com/n/'+u.pathname.split('/')[2];
+  const page = /^\/[nm]\/([a-zA-Z0-9]+)(?:\/[^/]+)?\/?$/.exec(u.pathname);
+  if(u.protocol!=='https:' || !['www.filimo.com','filimo.com'].includes(u.hostname) || u.port || u.username || u.password || !page) throw Error('لینک صفحهٔ فیلم یا سریال فیلیمو را وارد کنید');
+  return 'https://www.filimo.com/n/'+page[1];
 }
 function get(value) {
   const u=new URL(value);
